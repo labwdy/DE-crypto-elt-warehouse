@@ -1,0 +1,65 @@
+services:
+  warehouse_db:
+    image: postgres:16-alpine
+    container_name: crypto_warehouse_db
+    environment:
+      POSTGRES_USER: ${DB_USER:-de_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret123}
+      POSTGRES_DB: ${DB_NAME:-market_dw}
+    ports:
+      - "5433:5432"
+    volumes:
+      - crypto_pgdata:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d
+    networks:
+      - market_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U de_admin -d market_dw"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  elt_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.etl
+    container_name: crypto_elt_worker
+    depends_on:
+      warehouse_db:
+        condition: service_healthy
+    environment:
+      DB_HOST: warehouse_db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-market_dw}
+      DB_USER: ${DB_USER:-de_admin}
+      DB_PASSWORD: ${DB_PASSWORD:-secret123}
+    volumes:
+      - ./data:/app/data
+      - ./sql:/app/sql
+    networks:
+      - market_net
+
+  analytics_ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: crypto_analytics_ui
+    depends_on:
+      warehouse_db:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+    environment:
+      DB_HOST: warehouse_db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-market_dw}
+      DB_USER: ${DB_USER:-de_admin}
+      DB_PASSWORD: ${DB_PASSWORD:-secret123}
+    networks:
+      - market_net
+
+volumes:
+  crypto_pgdata:
+
+networks:
+  market_net:
