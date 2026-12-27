@@ -22,12 +22,12 @@ else:
 query = """
 SELECT
     symbol,
-    name,
-    current_price,
-    market_cap,
-    total_volume,
-    price_change_24h_pct,
-    snapshot_time
+    name AS asset_name,
+    current_price AS price_usd,
+    market_cap AS market_cap_usd,
+    total_volume AS volume_24h_usd,
+    price_change_24h_pct AS volatility_status,
+    snapshot_time AS recorded_at
 FROM fact_crypto_hourly
 WHERE snapshot_time = (SELECT MAX(snapshot_time) FROM fact_crypto_hourly)
 ORDER BY market_cap DESC;
