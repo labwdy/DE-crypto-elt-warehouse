@@ -1,6 +1,7 @@
 # Multi-Container Crypto Market Telemetry Warehouse (ELT)
+https://de-crypto-elt-warehouse-29cbpfbrv7t9rmueyjacyn.streamlit.app/
 
-An end-to-end, containerized **Extract, Load, Transform (ELT)** data engineering pipeline that ingests live cryptocurrency market data from the CoinGecko REST API, archives raw snapshots in compressed **Apache Parquet** format, transforms data into a **Star Schema** inside **PostgreSQL**, and serves live analytics via an interactive **Streamlit** dashboard.
+Automated Incremental ELT Pipeline menggunakan GitHub Actions Cron, Python, Neon PostgreSQL, dan Streamlit Cloud (dengan idempotency & data quality checks). An end-to-end, containerized **Extract, Load, Transform (ELT)** data engineering pipeline that ingests live cryptocurrency market data from the CoinGecko REST API, archives raw snapshots in compressed **Apache Parquet** format, transforms data into a **Star Schema** inside **PostgreSQL**, and serves live analytics via an interactive **Streamlit** dashboard.
 
 ![Dashboard Preview](assets/dashboard_preview.png)
 
