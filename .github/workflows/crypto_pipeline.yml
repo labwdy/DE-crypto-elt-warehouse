@@ -24,4 +24,4 @@ jobs:
       - name: Run Incremental Load & DQ Check
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python ingest_incremental.py
+        run: python src/ingest_incremental.py
