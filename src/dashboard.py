@@ -6,27 +6,31 @@ import streamlit as st
 st.set_page_config(page_title="Market Data Warehouse", layout="wide")
 st.title("Crypto Market Telemetry — Data Warehouse View")
 
-conn = psycopg2.connect(
-    host=os.getenv("DB_HOST", "localhost"),
-    port=os.getenv("DB_PORT", "5433"),
-    dbname=os.getenv("DB_NAME", "market_dw"),
-    user=os.getenv("DB_USER", "de_admin"),
-    password=os.getenv("DB_PASSWORD", "secret123")
+database_url = st.secrets.get("DATABASE_URL", os.getenv("DATABASE_URL"))
+
+if database_url:
+    conn = psycopg2.connect(database_url)
+else:
+    conn = psycopg2.connect(
+        host=os.getenv("DB_HOST", "localhost"),
+        port=os.getenv("DB_PORT", "5433"),
+        dbname=os.getenv("DB_NAME", "market_dw"),
+        user=os.getenv("DB_USER", "de_admin"),
+        password=os.getenv("DB_PASSWORD", "secret123")
 )
 
 query = """
-SELECT 
-    d.symbol,
-    d.asset_name,
-    f.price_usd,
-    f.market_cap_usd,
-    f.volume_24h_usd,
-    f.volatility_status,
-    f.recorded_at
-FROM fact_market_metrics f
-JOIN dim_assets d ON f.coin_id = d.coin_id
-WHERE f.recorded_at = (SELECT MAX(recorded_at) FROM fact_market_metrics)
-ORDER BY f.market_cap_usd DESC;
+SELECT
+    symbol,
+    name,
+    current_price,
+    market_cap,
+    total_volume,
+    price_change_24h_pct,
+    snapshot_time
+FROM fact_crypto_hourly
+WHERE snapshot_time = (SELECT MAX(snapshot_time) FROM fact_crypto_hourly)
+ORDER BY market_cap DESC;
 """
 
 df = pd.read_sql(query, conn)
